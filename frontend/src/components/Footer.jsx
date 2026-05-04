@@ -1,6 +1,6 @@
 import React from 'react';
 import { Hotel } from 'lucide-react';
-
+import { Link } from 'react-router-dom';
 const Footer = () => {
   return (
     <footer className="bg-brand-900 text-brand-100 pt-20 pb-10">
@@ -19,10 +19,10 @@ const Footer = () => {
           <div>
             <h4 className="text-white font-serif font-semibold mb-6">Explore</h4>
             <ul className="space-y-3 text-sm text-brand-300">
-              <li><a href="#" className="hover:text-white transition-colors">Destinations</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Experiences</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Special Offers</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Our Story</a></li>
+              <li><Link to="/#destinations" className="hover:text-white transition-colors">Destinations</Link></li>
+              <li><Link to="/#experiences" className="hover:text-white transition-colors">Experiences</Link></li>
+              <li><Link to="/" className="hover:text-white transition-colors">Special Offers</Link></li>
+              <li><Link to="/" className="hover:text-white transition-colors">Our Story</Link></li>
             </ul>
           </div>
           

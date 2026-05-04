@@ -40,8 +40,8 @@ const RoomCard = ({ room, index }) => {
         
         <p className="text-gray-600 line-clamp-2 text-sm mb-6">{room.description}</p>
         
-        <Link to={`/room/${room._id}`} className="block w-full text-center py-3 border border-brand-200 rounded-lg text-brand-800 font-medium hover:bg-brand-50 hover:border-brand-300 transition-colors">
-          View Details
+        <Link to={`/room/${room._id}`} className="block w-full text-center py-3 bg-brand-900 text-white rounded-lg font-medium hover:bg-gold transition-all duration-300 shadow-md hover:shadow-lg">
+          Check Availability
         </Link>
       </div>
     </motion.div>

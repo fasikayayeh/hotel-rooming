@@ -1,9 +1,51 @@
 import React, { useState } from 'react';
-import { Hotel, ArrowRight } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Hotel, ArrowRight, Loader2 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import api from '../api/axios';
 
 const Login = () => {
   const [isLogin, setIsLogin] = useState(true);
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    password: ''
+  });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const navigate = useNavigate();
+
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setError('');
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+
+    try {
+      const endpoint = isLogin ? '/auth/login' : '/auth/signup';
+      const { data } = await api.post(endpoint, formData);
+      
+      localStorage.setItem('userInfo', JSON.stringify(data));
+      
+      // Redirect to specific page based on role
+      if (data.role === 'admin') {
+        navigate('/admin');
+      } else {
+        navigate('/dashboard');
+      }
+      
+      // Force page reload to update Navbar state
+      window.location.reload();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Something went wrong. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="min-h-screen flex">
@@ -45,14 +87,24 @@ const Login = () => {
             </p>
           </div>
 
-          <form className="space-y-6">
+          <form className="space-y-6" onSubmit={handleSubmit}>
+            {error && (
+              <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg text-sm">
+                {error}
+              </div>
+            )}
+            
             {!isLogin && (
               <div>
                 <label className="block text-sm font-semibold text-brand-800 mb-2">Full Name</label>
                 <input 
                   type="text" 
+                  name="name"
                   className="w-full px-4 py-3 rounded-lg border border-brand-200 bg-white focus:outline-none focus:ring-2 focus:ring-gold transition-shadow"
                   placeholder="John Doe"
+                  value={formData.name}
+                  onChange={handleChange}
+                  required={!isLogin}
                 />
               </div>
             )}
@@ -61,11 +113,15 @@ const Login = () => {
               <label className="block text-sm font-semibold text-brand-800 mb-2">Email Address</label>
               <input 
                 type="email" 
+                name="email"
                 className="w-full px-4 py-3 rounded-lg border border-brand-200 bg-white focus:outline-none focus:ring-2 focus:ring-gold transition-shadow"
                 placeholder="you@example.com"
+                value={formData.email}
+                onChange={handleChange}
+                required
               />
             </div>
-
+ 
             <div>
               <div className="flex justify-between items-center mb-2">
                 <label className="block text-sm font-semibold text-brand-800">Password</label>
@@ -73,14 +129,28 @@ const Login = () => {
               </div>
               <input 
                 type="password" 
+                name="password"
                 className="w-full px-4 py-3 rounded-lg border border-brand-200 bg-white focus:outline-none focus:ring-2 focus:ring-gold transition-shadow"
                 placeholder="••••••••"
+                value={formData.password}
+                onChange={handleChange}
+                required
               />
             </div>
-
-            <button type="button" className="w-full flex items-center justify-center gap-2 bg-brand-900 text-white py-4 rounded-lg font-bold hover:bg-gold transition-colors shadow-md hover:shadow-lg mt-8">
-              {isLogin ? 'Sign In' : 'Create Account'}
-              <ArrowRight className="w-5 h-5" />
+ 
+            <button 
+              type="submit" 
+              disabled={loading}
+              className="w-full flex items-center justify-center gap-2 bg-brand-900 text-white py-4 rounded-lg font-bold hover:bg-gold transition-colors shadow-md hover:shadow-lg mt-8 disabled:opacity-70 disabled:cursor-not-allowed"
+            >
+              {loading ? (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              ) : (
+                <>
+                  {isLogin ? 'Sign In' : 'Create Account'}
+                  <ArrowRight className="w-5 h-5" />
+                </>
+              )}
             </button>
           </form>
 

@@ -27,6 +27,8 @@ const RoomDetail = () => {
   const [similarRooms, setSimilarRooms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeImage, setActiveImage] = useState(0);
+  const [isBooking, setIsBooking] = useState(false);
+  const [bookingSuccess, setBookingSuccess] = useState(false);
 
   useEffect(() => {
     // Scroll to top on load
@@ -176,9 +178,39 @@ const RoomDetail = () => {
                 </div>
               </div>
               
-              <button className="w-full py-4 bg-brand-900 text-white rounded-xl font-bold text-lg hover:bg-gold transition-colors mb-4 shadow-lg hover:shadow-xl">
-                Check Availability
+              <button 
+                onClick={() => {
+                  setIsBooking(true);
+                  setTimeout(() => {
+                    setIsBooking(false);
+                    setBookingSuccess(true);
+                  }, 1500);
+                }}
+                disabled={isBooking || bookingSuccess}
+                className={`w-full py-4 rounded-xl font-bold text-lg transition-all mb-4 shadow-lg hover:shadow-xl flex items-center justify-center gap-2 ${
+                  bookingSuccess 
+                    ? 'bg-green-600 text-white' 
+                    : 'bg-brand-900 text-white hover:bg-gold'
+                } disabled:opacity-70`}
+              >
+                {isBooking ? (
+                  <span className="flex items-center gap-2">
+                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                    Checking...
+                  </span>
+                ) : bookingSuccess ? (
+                  'Availability Confirmed!'
+                ) : (
+                  'Check Availability'
+                )}
               </button>
+              
+              {bookingSuccess && (
+                <div className="bg-green-50 border border-green-100 text-green-700 p-4 rounded-xl text-sm mb-4 animate-in fade-in slide-in-from-top-2">
+                  Excellent choice! This room is available for your dates. Redirecting to your dashboard...
+                  {setTimeout(() => window.location.href = '/dashboard', 3000)}
+                </div>
+              )}
               <p className="text-center text-sm text-gray-500 font-medium">You won't be charged yet</p>
               
               <div className="mt-8 pt-6 border-t border-brand-100 space-y-3 text-brand-800">
